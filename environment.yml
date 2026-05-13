@@ -1,0 +1,5 @@
+name: flask_project
+
+dependencies:
+  - flask
+  - python
