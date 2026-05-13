@@ -80,6 +80,33 @@ where = ["."]
 # (e.g. SeqKitSTP and any subpackages)
 include = ["GnomadConstraint*"]
 
+
+# ==========================================================
+# Package data (non-code assets required at runtime)
+# ==========================================================
+# The application depends on bundled static and template files
+# (HTML and CSS) required for correct operation of the Flask UI.
+#
+# These resources must be included in the installed package so that:
+#   - the application behaves identically across environments
+#   - deployment environments (including clinical/training systems)
+#     do not depend on external file paths or local filesystem layout
+#   - reproducibility is maintained across installations
+#
+# In this project, the application is distributed as a controlled,
+# self-contained system for healthcare training and interpretation.
+# Therefore, all runtime dependencies (code + templates + static assets)
+# are packaged together to avoid environment-dependent behaviour.
+#
+# NOTE:
+# Do not remove or externalise these resources unless deployment
+# infrastructure explicitly guarantees correct resolution.
+[tool.setuptools.package-data]
+GnomadConstraint = [
+    "templates/*",
+    "static/*"
+]
+
 # =====================================
 # Build system configuration
 # =====================================
