@@ -37,7 +37,7 @@ def create_app() -> Flask:
     # ---------------------------------------------------------------
     # Load data (now happens ONCE when app is created)
     # ---------------------------------------------------------------
-    DATA_FILE: Path = Path(settings.DATA_DIR) / "gnomad_constraint_1.1.csv"
+    DATA_FILE = settings.DATA_FILE
 
     logger.info(f"Loading data from {DATA_FILE}")
 
