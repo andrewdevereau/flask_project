@@ -4,7 +4,7 @@
 [project]
 
 # The name of your package as it will appear on PyPI and in your installed packages
-name = "GnomadConstraint"
+name = "GnomadConstraint2"
 
 # Fields that are NOT defined here but loaded dynamically elsewhere
 # In this case, dependencies are read from requirements.txt, and the code to do the reading from reuirements.txt
@@ -23,7 +23,10 @@ description = "Tool that displays gnomAD constraint scores"
 license = {file = "LICENSE.txt"}
 
 # Authors of the package
-authors = [{name = "Andrew Devereau", email = "a.devereau@manchester.ac.uk"}]
+authors = [
+    {name = "Andrew Devereau", email = "a.devereau@manchester.ac.uk"},
+    {name = "Peter Freeman", email = "peter.j.freeman@manchester.ac.uk"}
+]
 
 # README file used as the long description (e.g. on PyPI)
 readme = "README.md"

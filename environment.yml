@@ -1,6 +1,6 @@
 # Name of the Conda environment
 # This is what you’ll use with: conda activate seqkit2026
-name: GnomadConstraint
+name: GnomadConstraint2
 
 # Channels are sources where Conda looks for packages
 # Order matters: Conda searches top → bottom

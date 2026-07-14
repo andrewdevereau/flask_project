@@ -2,7 +2,7 @@ import pytest
 from pathlib import Path
 from typing import List, Dict
 
-from GnomadConstraint.models import model
+from GnomadConstraint2.constraint_app import models
 
 
 # ------------------------------------------------------------------

@@ -1,3 +1,14 @@
+"""
+Data access and parsing utilities for the Gnomad Constraint application.
+
+This module provides functionality to load, parse, and query
+gnomAD constraint data from CSV input files.
+
+Note
+----
+This is a service-layer module and does not define Django ORM models.
+"""
+
 import logging
 from pathlib import Path
 from typing import List, Dict, Optional
@@ -5,12 +16,19 @@ from typing import List, Dict, Optional
 logger = logging.getLogger(__name__)
 
 
+# -------------------------------------------------------------------
+# Data Loading
+# -------------------------------------------------------------------
 def read_file(filename: Path) -> List[Dict[str, str]]:
     """
     Read a gnomAD constraint file into a structured list of dictionaries.
 
-    Each line in the input file is parsed into a dictionary with fields:
-    gene, transcript, mis_z, and loeuf.
+    Each valid line in the input file is parsed into a dictionary
+    containing the fields:
+        - gene
+        - transcript
+        - mis_z
+        - loeuf
 
     Parameters
     ----------
@@ -19,29 +37,31 @@ def read_file(filename: Path) -> List[Dict[str, str]]:
 
     Returns
     -------
-    list of dict
-        Parsed records, one per line in the file.
+    List[Dict[str, str]]
+        Parsed records, one per valid line in the file.
 
     Raises
     ------
     IOError
         If the file cannot be opened or read.
     ValueError
-        If parsing fails for all lines.
+        If no valid records are parsed.
     """
     logger.info(f"Reading data file: {filename}")
 
     output_list: List[Dict[str, str]] = []
 
     try:
-        with open(filename) as f:
-            for i, entry in enumerate(f):
+        with open(filename, "r") as file:
+            for line_number, entry in enumerate(file, start=1):
                 try:
                     parsed = parse_line(entry)
-                    if parsed:
+
+                    if parsed is not None:
                         output_list.append(parsed)
+
                 except Exception:
-                    logger.warning(f"Skipping malformed line {i+1}")
+                    logger.warning(f"Skipping malformed line {line_number}")
 
         if not output_list:
             raise ValueError("No valid data parsed from file")
@@ -54,6 +74,9 @@ def read_file(filename: Path) -> List[Dict[str, str]]:
         raise
 
 
+# -------------------------------------------------------------------
+# Parsing
+# -------------------------------------------------------------------
 def parse_line(line: str) -> Optional[Dict[str, str]]:
     """
     Parse a CSV line into a structured dictionary.
@@ -64,17 +87,18 @@ def parse_line(line: str) -> Optional[Dict[str, str]]:
     Parameters
     ----------
     line : str
-        A line from the input file.
+        Raw line from the input file.
 
     Returns
     -------
-    dict or None
-        Parsed data as a dictionary, or None if the line is empty or invalid.
+    Optional[Dict[str, str]]
+        Parsed data as a dictionary, or None if the line
+        is empty or should be skipped.
 
     Raises
     ------
     ValueError
-        If the line structure is invalid.
+        If the line does not match the expected format.
     """
     line = line.strip()
 
@@ -90,25 +114,32 @@ def parse_line(line: str) -> Optional[Dict[str, str]]:
     return dict(zip(keys, values))
 
 
-def find_gene(search: str, gnomad_list: List[Dict[str, str]]) -> Optional[Dict[str, str]]:
+# -------------------------------------------------------------------
+# Querying
+# -------------------------------------------------------------------
+def find_gene(
+    search: str,
+    gnomad_list: List[Dict[str, str]]
+) -> Optional[Dict[str, str]]:
     """
-    Find a gene entry within a parsed gnomAD dataset.
+    Locate a gene entry within a parsed gnomAD dataset.
 
     Parameters
     ----------
     search : str
         Gene identifier to search for.
-    gnomad_list : list of dict
-        Parsed dataset returned from `read_file`.
+    gnomad_list : List[Dict[str, str]]
+        Dataset produced by `read_file`.
 
     Returns
     -------
-    dict or None
+    Optional[Dict[str, str]]
         Matching gene record if found, otherwise None.
 
     Notes
     -----
-    Search is case-sensitive and matches exact gene symbols.
+    - Search is case-sensitive.
+    - Matches exact gene symbols only.
     """
     logger.debug(f"Searching for gene: {search}")
 

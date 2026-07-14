@@ -26,7 +26,7 @@ conda env create -f environment.yml
 #### 2. Activate the environment
 
 ```bash
-conda activate GnomadConstraint
+conda activate GnomadConstraint2
 ```
 
 #### 3. Install the package
@@ -46,13 +46,13 @@ You can run the application in two ways.
 #### Option 1: Run as an installed module (recommended)
 
 ```bash
-python -m GnomadConstraint.app
+python -m GnomadConstraint2.app
 ```
 
 #### Option 2: Run directly from source
 
 ```bash
-python GnomadConstraint/app.py
+python GnomadConstraint2/app.py
 ```
 
 ---

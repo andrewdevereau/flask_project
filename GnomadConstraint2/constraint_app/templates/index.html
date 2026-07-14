@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <!-- ---------------------------------------------------------- -->
+    <!-- Metadata                                                   -->
+    <!-- ---------------------------------------------------------- -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gnomad constraint list</title>
+
+    <!-- ---------------------------------------------------------- -->
+    <!-- External fonts                                             -->
+    <!-- ---------------------------------------------------------- -->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300" rel="stylesheet" type="text/css">
+
+    <!-- ---------------------------------------------------------- -->
+    <!-- Static CSS (Django static system)                          -->
+    <!-- ---------------------------------------------------------- -->
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'constraint_app/style.css' %}">
+
+</head>
+
+<body style="background: rgb(252, 250, 250);">
+
+    <div class="container">
+
+        <!-- ------------------------------------------------------ -->
+        <!-- Page title                                             -->
+        <!-- ------------------------------------------------------ -->
+        <h1 style="text-align:center">gnomAD constraint selection</h1>
+
+        <!-- ------------------------------------------------------ -->
+        <!-- Search form                                            -->
+        <!-- ------------------------------------------------------ -->
+        <form action="{% url 'search' %}" method="post">
+
+            <!-- CSRF protection required by Django -->
+            {% csrf_token %}
+
+            <label for="gene">Gene:</label>
+            <input type="text" name="gene" placeholder="" required>
+
+            <br><br>
+
+            <button type="submit" class="btn btn-primary">
+                Get constraint data
+            </button>
+        </form>
+
+        <br>
+
+        <!-- ------------------------------------------------------ -->
+        <!-- Output display                                         -->
+        <!-- ------------------------------------------------------ -->
+        {{ output_text_1 }}
+
+        <br>
+
+        {{ output_text_2 }}
+
+    </div>
+
+</body>
+</html>

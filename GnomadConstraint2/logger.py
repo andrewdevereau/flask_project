@@ -93,7 +93,7 @@ TEACHING TAKEAWAY
 
 import logging.config
 
-from GnomadConstraint.settings import LOGGING_CONFIG
+from GnomadConstraint2.settings import LOGGING_CONFIG
 
 
 # --------------------------------------------------

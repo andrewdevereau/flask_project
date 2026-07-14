@@ -2,7 +2,7 @@ import pytest
 from typing import Iterator
 from flask.testing import FlaskClient
 
-from GnomadConstraint.app import app
+from GnomadConstraint2.app import app
 
 
 # ------------------------------------------------------------------
