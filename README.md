@@ -99,10 +99,10 @@ conda activate GnomadConstraint2
 ## 3. Install the project
 
 ```bash
-pip install .
+pip install -e .
 ```
 
-Installing the package ensures that the application and its dependencies are available within the Conda environment.
+The editable installation allows changes made to the source code to be immediately reflected without reinstalling the package.
 
 ---
 
@@ -170,11 +170,29 @@ Run the development server:
 python manage.py runserver
 ```
 
-Run the test suite:
+Run the complete unit and UI test suite:
 
 ```bash
 pytest
 ```
+
+Run the complete test suite with coverage:
+
+```bash
+pytest \
+    --cov=GnomadConstraint2 \
+    --cov-report=term-missing:skip-covered \
+    --cov-report=html \
+    --cov-report=xml
+```
+
+An interactive HTML coverage report is generated in:
+
+```text
+htmlcov/index.html
+```
+
+The project currently maintains approximately **90% test coverage** through a combination of unit tests and end-to-end UI tests.
 
 ---
 
@@ -231,7 +249,10 @@ It demonstrates:
 - Centralised logging
 - Processing HTML form submissions
 - Cross-Site Request Forgery (CSRF) protection
+- Unit testing with pytest
+- End-to-end UI testing
+- Measuring test coverage using pytest-cov
 
 while deliberately avoiding unnecessary complexity such as relational databases and the Django ORM.
 
-The codebase is therefore intended to provide a compact, well-documented example of a modern Django application.
+The codebase is therefore intended to provide a compact, well-documented example of a modern Django application with a strong emphasis on software engineering best practices, reproducibility, and testing.
