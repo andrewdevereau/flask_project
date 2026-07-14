@@ -1,65 +1,214 @@
-# FLASK PROJECT
+# DJANGO PROJECT
 
-## gnomAD constraint data app
+## GnomadConstraint2
 
-This Flask app is designed to provide clinical scientists with a tool to look up missense and LoF constraint scores for genes, this being relevant to pathogenicity assessment.
+GnomadConstraint2 is a lightweight Django web application that provides rapid access to gnomAD gene constraint metrics for use during clinical variant interpretation.
 
-Users enter a gene symbol (e.g. BRCA2) and the app displays the missense Z and LoF LOEUF scores. 
+Users enter a gene symbol (for example, `BRCA2`) and the application returns the corresponding:
 
-The app holds a local download of gnomAD constraint data ('gnomad.v4.1.constraint_metrics.tsv') taken from here: https://gnomad.broadinstitute.org/data. This has been converted to a CSV and limited to MANE Ensembl transcript entries so there should only be one entry per gene symbol. It is renamed 'gnomad_constraint_1.csv'.
+- Missense Z score
+- Loss-of-function (LoF) LOEUF score
 
-Testing of the app showed inconsistencies with the data on the live gnomAD website. We found that the constraint datafile has been updated to 'gnomad.v4.1.1.constraint_metrics.tsv'. We have therefore downloaded and converted the new file as 'gnomad_constraint_1.1.csv' which now corresponds to the live data. The app can be set to use either CSV file by setting the DATA_FILE variable at the bottom of the settings.py file to the chosen file name. There may be significant differences between the constraint scores between versions 4.1 and 4.1.1, so an additional use case may be to present both scores or analyse the data for significant changes.
+These metrics are commonly used during variant pathogenicity assessment to evaluate a gene's tolerance to different classes of variation.
 
+---
 
-## Installation and Running
-### Installation
+# Data source
 
-This application uses a fully controlled and reproducible environment.  
-Follow the steps below to install correctly.
+The application uses locally stored copies of the gnomAD constraint dataset available from the Broad Institute:
 
-#### 1. Create the Conda environment
+https://gnomad.broadinstitute.org/data
+
+The original TSV files have been converted to CSV format and restricted to MANE Ensembl transcripts, providing a single entry per gene.
+
+Two datasets are included:
+
+| File | Source |
+|------|--------|
+| `gnomad_constraint_1.csv` | Converted from `gnomad.v4.1.constraint_metrics.tsv` |
+| `gnomad_constraint_1.1.csv` | Converted from `gnomad.v4.1.1.constraint_metrics.tsv` |
+
+Testing revealed discrepancies between the original v4.1 dataset and the values displayed on the live gnomAD website. These differences were traced to the release of the updated **v4.1.1** constraint dataset.
+
+The application can use either dataset by changing the `DATA_FILE` setting in:
+
+```text
+GnomadConstraint2/settings.py
+```
+
+This also makes the application useful for comparing constraint scores between releases.
+
+---
+
+# Project architecture
+
+This project is intentionally simple and is designed as both a useful utility and an educational example of a small Django application.
+
+Unlike many Django applications, it does **not** use:
+
+- the Django ORM
+- a relational database
+- Django model classes
+
+Instead, the application loads a CSV file into memory once during application startup and performs all gene searches against this in-memory dataset.
+
+This demonstrates that Django can be used effectively for lightweight applications without requiring a database backend.
+
+The project follows the standard Django Model–View–Template (MVT) architecture:
+
+```text
+Browser
+    │
+    ▼
+Project URLs
+    │
+    ▼
+Application URLs
+    │
+    ▼
+Views
+    │
+    ▼
+Models (CSV data layer)
+    │
+    ▼
+Template
+    │
+    ▼
+Browser
+```
+
+---
+
+# Installation
+
+The project uses a reproducible Conda environment to ensure consistent behaviour across systems.
+
+## 1. Create the Conda environment
 
 ```bash
 conda env create -f environment.yml
 ```
 
-#### 2. Activate the environment
+## 2. Activate the environment
 
 ```bash
 conda activate GnomadConstraint2
 ```
 
-#### 3. Install the package
+## 3. Install the project
 
 ```bash
 pip install .
 ```
 
-This installs the application and all pinned dependencies into the environment.
+Installing the package ensures that the application and its dependencies are available within the Conda environment.
 
 ---
 
-### Running the application
+# Running the application
 
-You can run the application in two ways.
+The application is started using Django's management utility.
 
-#### Option 1: Run as an installed module (recommended)
+Start the development server:
 
 ```bash
-python -m GnomadConstraint2.app
+python manage.py runserver
 ```
 
-#### Option 2: Run directly from source
+By default the application will be available at:
 
-```bash
-python GnomadConstraint2/app.py
+```text
+http://127.0.0.1:8000/
 ```
 
 ---
 
-### Shutting down
+# Project layout
 
-When finished, deactivate the environment:
+The project follows the standard Django directory structure.
+
+```text
+.
+├── manage.py
+├── GnomadConstraint2
+│   ├── settings.py
+│   ├── urls.py
+│   ├── logger.py
+│   └── constraint_app
+│       ├── models.py
+│       ├── views.py
+│       ├── urls.py
+│       ├── templates
+│       │   └── constraint_app
+│       │       └── index.html
+│       └── static
+│           └── constraint_app
+│               └── style.css
+├── data
+├── tests
+├── pyproject.toml
+├── environment.yml
+└── README.md
+```
+
+---
+
+# Development
+
+Useful Django management commands include:
+
+Validate the project configuration:
+
+```bash
+python manage.py check
+```
+
+Run the development server:
+
+```bash
+python manage.py runserver
+```
+
+Run the test suite:
+
+```bash
+pytest
+```
+
+---
+
+# Logging
+
+Logging is configured centrally within:
+
+```text
+GnomadConstraint2/settings.py
+```
+
+During application startup Django automatically configures the Python logging subsystem using the `LOGGING` configuration dictionary.
+
+Application modules simply create a logger using:
+
+```python
+import logging
+
+logger = logging.getLogger(__name__)
+```
+
+No manual logging initialisation is required.
+
+---
+
+# Stopping the application
+
+Stop the development server with:
+
+```text
+Ctrl+C
+```
+
+Deactivate the Conda environment when finished:
 
 ```bash
 conda deactivate
@@ -67,8 +216,22 @@ conda deactivate
 
 ---
 
-### Notes on reproducibility
+# Educational purpose
 
-- The Conda environment fixes the Python interpreter version.
-- All Python dependencies are pinned for deterministic behaviour.
-- Installation ensures a consistent and reproducible execution environment.
+This project is intentionally written as a teaching example as well as a useful application.
+
+It demonstrates:
+
+- Django project structure
+- Django applications
+- URL routing
+- Model–View–Template (MVT) architecture
+- HTML template rendering
+- Django's static file framework
+- Centralised logging
+- Processing HTML form submissions
+- Cross-Site Request Forgery (CSRF) protection
+
+while deliberately avoiding unnecessary complexity such as relational databases and the Django ORM.
+
+The codebase is therefore intended to provide a compact, well-documented example of a modern Django application.

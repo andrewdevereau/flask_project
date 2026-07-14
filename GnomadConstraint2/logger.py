@@ -1,114 +1,131 @@
 # logger.py
 """
-LOGGER SETUP FOR SeqKitSTP (DICTCONFIG VERSION)
+LOGGING UTILITIES FOR THE DJANGO APPLICATION
 
-----------------------------------------
-WHAT THIS FILE DOES
-----------------------------------------
-This file defines how logging is activated for the project.
+----------------------------------------------------------------------
+PURPOSE
+----------------------------------------------------------------------
 
-We load configuration from settings.py and apply it
-WHEN explicitly requested.
+This module provides access to Python loggers.
 
-----------------------------------------
+Unlike the previous Flask implementation, this module DOES NOT
+configure logging.
+
+Why?
+
+Django automatically configures the logging system during application
+startup using the LOGGING dictionary defined in settings.py.
+
+The startup sequence is therefore:
+
+    manage.py
+        ↓
+    Django initialises
+        ↓
+    settings.py is loaded
+        ↓
+    Django applies LOGGING using logging.config.dictConfig()
+        ↓
+    Views and other modules are imported
+        ↓
+    Loggers are ready to use
+
+By the time application code is executed, logging has already been
+configured.
+
+There is therefore no need for a setup_logging() function.
+
+----------------------------------------------------------------------
 HOW TO USE
-----------------------------------------
-Call the setup function ONCE at application start:
+----------------------------------------------------------------------
 
-    from SeqKitSTP.logger import setup_logging
-    setup_logging()
+Inside any module simply create a logger:
 
-After that, all modules can safely use logging.
+    import logging
 
-----------------------------------------
-SIMPLE IDEA
-----------------------------------------
-settings.py → defines logging
-logger.py   → ACTIVATES logging (on demand)
-your files  → use logging
-
-----------------------------------------
-WHY USE A FUNCTION?
-----------------------------------------
-
-✔ Avoids side effects on import
-✔ Gives explicit control over when logging starts
-✔ Prevents accidental reconfiguration
-✔ Matches best practice in larger applications
-
-----------------------------------------
-IMPORTANT
-----------------------------------------
-✔ Do NOT create loggers here
-✔ Do NOT define handlers here
-✔ Only apply configuration
-
-----------------------------------------
-ADVANCED BEHAVIOUR (IMPORTANT CONCEPT)
-----------------------------------------
-
-✔ If you DO NOT explicitly name a logger:
-
-    logging.getLogger(__name__)
-
-Python automatically creates a logger based on the
-module path (e.g. SeqKitSTP.core.utils)
-
-✔ It is best practice to initialise logging at the
-root of your installable package (e.g. SeqKitSTP)
-so all modules inherit consistent behaviour
-
-✔ Hierarchy behaviour:
-- Loggers inherit configuration from their parents
-- Ultimately, everything inherits from the ROOT logger
-  unless explicitly overridden
-
-✔ What this means in practice:
-
-- If you have NOT explicitly defined a logger:
-  → it inherits level, handlers, and formatting from ROOT
-
-- So by default:
-  → all unnamed loggers follow top-level configuration
-
-✔ Best practice:
-- Use __name__ in modules:
     logger = logging.getLogger(__name__)
 
-✔ Granular control:
-- In larger systems (e.g. web apps):
-  you can override behaviour per module/package
-  using LOGGING_CONFIG["loggers"]
+The __name__ variable automatically names the logger according to the
+module it is defined in.
 
-----------------------------------------
-TEACHING TAKEAWAY
-----------------------------------------
+For example:
 
-✔ Named logger in config → explicit control
-✔ No named logger        → inherits from root
-✔ setup_logging()        → single point of activation
+    GnomadConstraint2.constraint_app.views
 
-→ Explicit, predictable, scalable logging
+This allows log messages to identify exactly where they originated.
+
+----------------------------------------------------------------------
+LOGGER HIERARCHY
+----------------------------------------------------------------------
+
+Python logging is hierarchical.
+
+For example:
+
+    GnomadConstraint2
+        │
+        ├── constraint_app
+        │     ├── views
+        │     └── urls
+        │
+        └── utilities
+
+Each child logger inherits configuration from its parent unless
+explicitly overridden.
+
+Ultimately every logger inherits from the ROOT logger defined in
+settings.py.
+
+This means all modules automatically share:
+
+    • formatting
+    • handlers
+    • log level
+
+without any additional configuration.
+
+----------------------------------------------------------------------
+BEST PRACTICE
+----------------------------------------------------------------------
+
+Create one logger per module:
+
+    logger = logging.getLogger(__name__)
+
+Never call logging.basicConfig() inside application code.
+
+Never manually configure handlers in individual modules.
+
+All configuration should remain centralised in settings.py.
+
+----------------------------------------------------------------------
+TEACHING SUMMARY
+----------------------------------------------------------------------
+
+Flask:
+    application starts
+        ↓
+    application manually configures logging
+
+Django:
+    application starts
+        ↓
+    Django configures logging automatically
+        ↓
+    application simply requests loggers
+
+The application therefore focuses on USING logging rather than
+CONFIGURING logging.
 """
 
-import logging.config
+import logging
 
-from GnomadConstraint2.settings import LOGGING_CONFIG
-
-
-# --------------------------------------------------
-# LOGGING ACTIVATION FUNCTION
-# --------------------------------------------------
-def setup_logging():
-    """
-    Apply the logging configuration.
-
-    This should be called ONCE at application startup.
-
-    After this:
-    ✔ Logging is globally configured
-    ✔ All modules can use logging.getLogger()
-    ✔ Hierarchical inheritance works automatically
-    """
-
-    logging.config.dictConfig(LOGGING_CONFIG)
+# Module logger.
+#
+# The logger name is automatically set to the module path, for example:
+#
+#     GnomadConstraint2.logger
+#
+# It inherits all configuration from the LOGGING dictionary defined in
+# settings.py.
+logger = logging.getLogger(__name__)

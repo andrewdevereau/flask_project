@@ -209,6 +209,41 @@ log_dir = os.path.dirname(LOG_FILE)
 if log_dir:
     os.makedirs(log_dir, exist_ok=True)
 
+"""
+APPLICATION LOGGING
+
+Django configures Python logging automatically during application
+startup.
+
+By default, Django calls:
+
+    logging.config.dictConfig(LOGGING)
+
+using the dictionary defined below.
+
+It is therefore important that the configuration dictionary is named
+LOGGING.
+
+Note that Django also has a setting named LOGGING_CONFIG.
+
+Despite the similar name, it serves a completely different purpose.
+
+LOGGING
+    The logging configuration dictionary.
+
+LOGGING_CONFIG
+    A string specifying the function Django should call to apply the
+    configuration.
+
+The default value of LOGGING_CONFIG is:
+
+    "logging.config.dictConfig"
+
+which is appropriate for almost all applications and therefore does not
+need to be changed.
+"""
+
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

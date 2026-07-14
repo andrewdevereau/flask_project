@@ -1,166 +1,161 @@
-import pytest
+"""
+UI tests for the Gnomad Constraint Django application.
+
+These tests exercise the application through Django's test client,
+simulating requests from a web browser.
+
+The tests verify:
+
+    • Homepage availability
+    • HTML rendering
+    • Gene search functionality
+    • User input validation
+    • Error handling
+
+The application is treated as a black box—tests interact only through
+HTTP requests and inspect the returned responses.
+"""
+
 from typing import Iterator
-from flask.testing import FlaskClient
 
-from GnomadConstraint2.app import app
+import pytest
+from django.test import Client
 
 
-# ------------------------------------------------------------------
+# -------------------------------------------------------------------
 # Fixtures
-# ------------------------------------------------------------------
+# -------------------------------------------------------------------
 
 @pytest.fixture
-def client() -> Iterator[FlaskClient]:
+def client() -> Iterator[Client]:
     """
-    Create a Flask test client for the application.
+    Create a Django test client.
+
+    The Django test client simulates a web browser and allows GET and
+    POST requests to be issued without running the development server.
 
     Yields
     ------
-    FlaskClient
-        Configured test client for sending requests.
+    Client
+        Configured Django test client.
     """
-    app.config["TESTING"] = True
-
-    with app.test_client() as client:
-        yield client
+    yield Client()
 
 
-# ------------------------------------------------------------------
-# Home route tests
-# ------------------------------------------------------------------
+# -------------------------------------------------------------------
+# Homepage tests
+# -------------------------------------------------------------------
 
-def test_home_page_status(client: FlaskClient) -> None:
+def test_home_page_status(client: Client) -> None:
     """
-    Test that the home page returns HTTP 200.
-
-    Parameters
-    ----------
-    client : FlaskClient
-        Flask test client.
+    Verify that the homepage returns HTTP 200.
     """
     response = client.get("/")
+
     assert response.status_code == 200
 
 
-def test_home_page_contains_html(client: FlaskClient) -> None:
+def test_home_page_contains_html(client: Client) -> None:
     """
-    Test homepage returns HTML content.
-
-    Checks that basic HTML structure is present.
-
-    Parameters
-    ----------
-    client : FlaskClient
+    Verify that the homepage returns HTML.
     """
     response = client.get("/")
-    html = response.data.decode()
+
+    html = response.content.decode()
 
     assert "<html" in html.lower()
     assert "</html>" in html.lower()
 
 
-# ------------------------------------------------------------------
-# Search route tests (happy path)
-# ------------------------------------------------------------------
+# -------------------------------------------------------------------
+# Search tests (happy path)
+# -------------------------------------------------------------------
 
-def test_search_valid_gene(client: FlaskClient) -> None:
+def test_search_valid_gene(client: Client) -> None:
     """
-    Test submitting a valid gene returns expected output.
-
-    Parameters
-    ----------
-    client : FlaskClient
+    Verify that a valid gene returns the expected information.
     """
     response = client.post(
-        "/search",
-        data={"gene": "ZPBP"}
+        "/search/",
+        {"gene": "ZPBP"},
     )
 
     assert response.status_code == 200
 
-    html = response.data.decode()
+    html = response.content.decode()
 
-    # Check expected response structure
     assert "Gene =" in html
     assert "Missense Z" in html
     assert "LOEUF" in html
 
 
-# ------------------------------------------------------------------
-# Search route tests (edge cases)
-# ------------------------------------------------------------------
+# -------------------------------------------------------------------
+# Search tests (input validation)
+# -------------------------------------------------------------------
 
-def test_search_missing_gene(client: FlaskClient) -> None:
+def test_search_missing_gene(client: Client) -> None:
     """
-    Test submitting empty gene returns error message.
-
-    Parameters
-    ----------
-    client : FlaskClient
-    """
-    response = client.post("/search", data={"gene": ""})
-
-    assert response.status_code == 200
-
-    html = response.data.decode()
-    assert "Error" in html or "No gene" in html
-
-
-def test_search_no_form_data(client: FlaskClient) -> None:
-    """
-    Test POST with no form data does not crash.
-
-    Parameters
-    ----------
-    client : FlaskClient
-    """
-    response = client.post("/search", data={})
-
-    assert response.status_code == 200
-
-    html = response.data.decode()
-    assert "Error" in html
-
-
-# ------------------------------------------------------------------
-# Error handling tests
-# ------------------------------------------------------------------
-
-def test_search_invalid_gene(client: FlaskClient) -> None:
-    """
-    Test searching for non-existent gene.
-
-    Should not crash and should return gracefully.
-
-    Parameters
-    ----------
-    client : FlaskClient
+    Verify that an empty gene submission returns an error.
     """
     response = client.post(
-        "/search",
-        data={"gene": "THIS_DOES_NOT_EXIST"}
+        "/search/",
+        {"gene": ""},
     )
 
     assert response.status_code == 200
 
-    html = response.data.decode()
+    html = response.content.decode()
 
-    # Either error or empty result is acceptable
-    assert "Error" in html or "Gene =" not in html
+    assert "Error" in html
+    assert "No gene" in html
 
 
-# ------------------------------------------------------------------
-# HTML content sanity test
-# ------------------------------------------------------------------
-
-def test_response_is_html(client: FlaskClient) -> None:
+def test_search_no_form_data(client: Client) -> None:
     """
-    Ensure response content type is HTML.
+    Verify that an empty POST request is handled gracefully.
+    """
+    response = client.post(
+        "/search/",
+        {},
+    )
 
-    Parameters
-    ----------
-    client : FlaskClient
+    assert response.status_code == 200
+
+    html = response.content.decode()
+
+    assert "Error" in html
+
+
+# -------------------------------------------------------------------
+# Search tests (invalid gene)
+# -------------------------------------------------------------------
+
+def test_search_invalid_gene(client: Client) -> None:
+    """
+    Verify that searching for a non-existent gene returns an
+    informative error rather than crashing.
+    """
+    response = client.post(
+        "/search/",
+        {"gene": "THIS_DOES_NOT_EXIST"},
+    )
+
+    assert response.status_code == 200
+
+    html = response.content.decode()
+
+    assert "Error" in html
+    assert "not found" in html
+
+
+# -------------------------------------------------------------------
+# Response sanity tests
+# -------------------------------------------------------------------
+
+def test_response_is_html(client: Client) -> None:
+    """
+    Verify that the homepage is served as HTML.
     """
     response = client.get("/")
 
-    assert "text/html" in response.content_type
+    assert response["Content-Type"].startswith("text/html")
