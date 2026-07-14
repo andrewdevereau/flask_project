@@ -121,4 +121,52 @@ requires = ["setuptools>=45", "setuptools_scm[toml]>=6.2", "wheel"]
 # The tool used to build your package
 build-backend = "setuptools.build_meta"
 
-# Once configured, install your software in editable mode `pip install -e .`
+# ==========================================================
+# Development notes
+# ==========================================================
+#
+# Typical development workflow:
+#
+#     conda activate GnomadConstraint
+#
+#     pip install -e .
+#
+# The editable installation allows changes to the source code to be
+# reflected immediately without reinstalling the package.
+#
+# If requirements.txt is modified, rerun:
+#
+#     pip install -e .
+#
+# ----------------------------------------------------------
+# Useful development commands
+# ----------------------------------------------------------
+#
+# Run the Flask application:
+#
+#     python -m GnomadConstraint.app
+#
+# Execute the complete unit and UI test suite:
+#
+#     pytest
+#
+# Execute the complete test suite with coverage:
+#
+#     pytest \
+#         --cov=GnomadConstraint \
+#         --cov-report=term-missing:skip-covered \
+#         --cov-report=html \
+#         --cov-report=xml
+#
+# HTML coverage report:
+#
+#     htmlcov/index.html
+#
+# ----------------------------------------------------------
+# Dependencies
+# ----------------------------------------------------------
+#
+# All project dependencies, including testing libraries such as
+# pytest and pytest-cov, are maintained in requirements.txt. This
+# avoids duplication and ensures there is a single source of truth
+# for the project's software environment.

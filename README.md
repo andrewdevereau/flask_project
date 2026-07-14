@@ -1,65 +1,157 @@
-# WEB FRAMEWORK PROJECT
+# FLASK PROJECT
 
-## gnomAD constraint data app
+## gnomAD Constraint Lookup
 
-This app is designed to provide clinical scientists with a tool to look up missense and LoF constraint scores for a gene using the data in gnomAD, this being relevant to pathogenicity assessment.
+This Flask project is designed to provide clinical scientists with a simple web application for querying gnomAD gene constraint metrics relevant to clinical variant interpretation.
 
-Users enter a gene symbol (e.g. BRCA2) and the app displays the missense Z and LoF LOEUF scores. 
+Users enter a gene symbol (for example, `BRCA2`) and the application displays the corresponding:
 
-The app holds a local download of gnomAD constraint data ('gnomad.v4.1.constraint_metrics.tsv') taken from here: https://gnomad.broadinstitute.org/data. This has been converted to a CSV and limited to MANE Ensembl transcript entries so there should only be one entry per gene symbol. It is renamed 'gnomad_constraint_1.csv'.
+- Missense Z score
+- Loss-of-function (LoF) LOEUF score
 
-Testing of the app showed inconsistencies with the data on the live gnomAD website. We found that the constraint datafile has been updated to 'gnomad.v4.1.1.constraint_metrics.tsv'. We have therefore downloaded and converted the new file as 'gnomad_constraint_1.1.csv' which now corresponds to the live data. The app can be set to use either CSV file by setting the DATA_FILE variable at the bottom of the settings.py file to the chosen file name. There may be significant differences between the constraint scores between versions 4.1 and 4.1.1, so it may be interesting to present both scores or to analyse the data to find genes with significant changes.
+These metrics are commonly used during variant pathogenicity assessment to evaluate how tolerant a gene is to missense and loss-of-function variation.
 
+---
 
-## Installation and Running
-### Installation
+# Data source
 
-This application uses a fully controlled and reproducible environment.  
-Follow the steps below to install correctly.
+The application uses locally stored copies of the gnomAD constraint datasets available from the Broad Institute:
 
-#### 1. Create the Conda environment
+https://gnomad.broadinstitute.org/data
+
+The original TSV files have been converted to CSV format and restricted to MANE Ensembl transcripts, resulting in a single entry per gene.
+
+Two datasets are included with the project:
+
+| File | Source |
+|------|--------|
+| `gnomad_constraint_1.csv` | Converted from `gnomad.v4.1.constraint_metrics.tsv` |
+| `gnomad_constraint_1.1.csv` | Converted from `gnomad.v4.1.1.constraint_metrics.tsv` |
+
+Testing revealed differences between the original v4.1 dataset and the values presented on the live gnomAD website. Investigation showed that the website had been updated to use the **v4.1.1** constraint dataset.
+
+The application can use either dataset by modifying the `DATA_FILE` setting in:
+
+```text
+GnomadConstraint/settings.py
+```
+
+This also makes the application useful for comparing constraint scores between releases or investigating genes whose constraint metrics have changed.
+
+---
+
+# Project architecture
+
+This project is intentionally lightweight and is intended both as a useful application and as a teaching example of a small Flask application.
+
+Unlike larger Flask projects, the application does not use a database or ORM. Instead, the selected CSV dataset is loaded into memory during application startup and all searches are performed against the in-memory data.
+
+The request flow is straightforward:
+
+```text
+Browser
+    │
+    ▼
+Flask Routes
+    │
+    ▼
+View Functions
+    │
+    ▼
+Model Layer (CSV data access)
+    │
+    ▼
+Jinja Template
+    │
+    ▼
+Browser
+```
+
+---
+
+# Installation
+
+This project uses a fully controlled and reproducible Conda environment.
+
+## 1. Create the Conda environment
 
 ```bash
 conda env create -f environment.yml
 ```
 
-#### 2. Activate the environment
+## 2. Activate the environment
 
 ```bash
 conda activate GnomadConstraint
 ```
 
-#### 3. Install the package
+## 3. Install the project
 
 ```bash
-pip install .
+pip install -e .
 ```
 
-This installs the application and all pinned dependencies into the environment.
+The editable installation allows changes made to the source code to be immediately reflected without reinstalling the package.
 
 ---
 
-### Running the application
+# Running the application
 
-You can run the application in two ways.
-
-#### Option 1: Run as an installed module (recommended)
+Start the Flask development server with:
 
 ```bash
 python -m GnomadConstraint.app
 ```
 
-#### Option 2: Run directly from source
+Alternatively, the application can be run directly from the source file:
 
 ```bash
 python GnomadConstraint/app.py
 ```
 
+The application will be available at:
+
+```text
+http://127.0.0.1:5000/
+```
+
 ---
 
-### Shutting down
+# Testing
 
-When finished, deactivate the environment:
+Run the complete unit and UI test suite:
+
+```bash
+pytest
+```
+
+Run the test suite with coverage:
+
+```bash
+pytest \
+    --cov=GnomadConstraint \
+    --cov-report=term-missing:skip-covered \
+    --cov-report=html \
+    --cov-report=xml
+```
+
+An interactive HTML coverage report is generated in:
+
+```text
+htmlcov/index.html
+```
+
+---
+
+# Shutting down
+
+Stop the Flask development server using:
+
+```text
+Ctrl+C
+```
+
+Deactivate the Conda environment when finished:
 
 ```bash
 conda deactivate
@@ -67,8 +159,12 @@ conda deactivate
 
 ---
 
-### Notes on reproducibility
+# Notes on reproducibility
+
+This project is intended for clinical and educational use and therefore prioritises reproducibility.
 
 - The Conda environment fixes the Python interpreter version.
-- All Python dependencies are pinned for deterministic behaviour.
-- Installation ensures a consistent and reproducible execution environment.
+- All Python dependencies are pinned.
+- Installation is deterministic across systems.
+- Templates and static assets are packaged with the application.
+- The complete test suite can be executed using pytest to verify correct installation and behaviour.
