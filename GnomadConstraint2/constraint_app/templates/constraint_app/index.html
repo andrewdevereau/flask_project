@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <!-- ========================================================== -->
+    <!-- Document metadata                                           -->
+    <!-- ========================================================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>gnomAD Constraint Lookup</title>
+
+    <!-- ========================================================== -->
+    <!-- External resources                                          -->
+    <!-- ========================================================== -->
+
+    <!--
+    Load the Open Sans Condensed font from Google Fonts.
+
+    This is purely a presentation enhancement and is unrelated to
+    Django itself.
+    -->
+    <link
+        href="https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300"
+        rel="stylesheet"
+        type="text/css"
+    >
+
+    <!-- ========================================================== -->
+    <!-- Static assets                                               -->
+    <!-- ========================================================== -->
+
+    <!--
+    Django manages static files (CSS, JavaScript, images, etc.)
+    through its static file framework.
+
+    The static template tag generates the correct URL for the
+    requested file regardless of whether the application is running
+    locally or in production.
+
+    The stylesheet is located at:
+
+        constraint_app/static/constraint_app/style.css
+
+    The duplicated "constraint_app" directory namespaces the static
+    assets, preventing filename collisions with other Django
+    applications.
+    -->
+    {% load static %}
+
+    <link
+        rel="stylesheet"
+        href="{% static 'constraint_app/style.css' %}"
+    >
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ========================================================== -->
+    <!-- Page heading                                                -->
+    <!-- ========================================================== -->
+
+    <h1>gnomAD Constraint Lookup</h1>
+
+    <!-- ========================================================== -->
+    <!-- Gene search form                                            -->
+    <!-- ========================================================== -->
+
+    <!--
+    The form submits a POST request to the URL named "search".
+
+    Django resolves the URL name using urlpatterns rather than relying
+    on hard-coded URLs. This makes applications easier to maintain if
+    routes change in the future.
+    -->
+    <form action="{% url 'search' %}" method="post">
+
+        <!--
+        Django protects all POST requests using Cross-Site Request
+        Forgery (CSRF) protection.
+
+        The csrf_token template tag inserts a hidden security token
+        which Django validates before accepting the submitted form.
+        -->
+        {% csrf_token %}
+
+        <label for="gene">Gene:</label>
+
+        <input
+            type="text"
+            id="gene"
+            name="gene"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">
+            Get constraint data
+        </button>
+
+    </form>
+
+    <!-- ========================================================== -->
+    <!-- Search results                                              -->
+    <!-- ========================================================== -->
+
+    <!--
+    Results are only displayed after a search has been performed.
+
+    The view passes output_text_1 and output_text_2 to the template
+    when appropriate.
+    -->
+    {% if output_text_1 %}
+
+        <hr>
+
+        <p>{{ output_text_1 }}</p>
+
+        {% if output_text_2 %}
+            <p>{{ output_text_2 }}</p>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+</body>
+
+</html>
